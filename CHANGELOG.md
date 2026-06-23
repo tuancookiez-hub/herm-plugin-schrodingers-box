@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.2.1] — 2026-06-24
+
+### Plugin + host
+- Configure screen: forked message preview, fixed model cards, shared multiline prompt.
+- Collapse: chosen lane session reloads in Chat with new assistant turn (host `activateSession`).
+
 ## [0.2.0] — 2026-06-24
 
 ### Plugin
