@@ -7,6 +7,7 @@ Optional **parallel lane compare** for [herm](https://github.com/liftaris/herm):
 | **What this is** | A **herm** (OpenTUI) plugin — TypeScript compiled into your herm `dist/` |
 | **What this is not** | A Hermes Agent Python plugin — `hermes update` does **not** remove or overwrite this |
 | **Plugin id** | `schrodinger.box` |
+| **Release** | [0.2.0](CHANGELOG.md) (2026-06-24) |
 
 ## Prerequisites
 
