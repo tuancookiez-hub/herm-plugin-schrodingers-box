@@ -1,0 +1,152 @@
+# Schrödinger's Box — Herm TUI plugin
+
+Optional **parallel lane compare** for [herm](https://github.com/liftaris/herm): fork the active chat into two real Hermes gateway sessions, run the same prompt on two models side-by-side, then **collapse** one timeline as the winner.
+
+| | |
+|---|---|
+| **What this is** | A **herm** (OpenTUI) plugin — TypeScript compiled into your herm `dist/` |
+| **What this is not** | A Hermes Agent Python plugin — `hermes update` does **not** remove or overwrite this |
+| **Plugin id** | `schrodinger.box` |
+
+## Prerequisites
+
+- [Bun](https://bun.sh) and a **herm source tree** ([liftaris/herm](https://github.com/liftaris/herm) or your fork)
+- Hermes gateway running (normal herm setup)
+- A **project directory** where you want fork state stored (see [Project root](#project-root))
+
+## Install
+
+### 1. Clone this repo
+
+```bash
+git clone https://github.com/tuancookiez-hub/herm-plugin-schrodingers-box.git
+cd herm-plugin-schrodingers-box
+```
+
+### 2. Copy into herm `src/`
+
+**Linux / macOS / Git Bash:**
+
+```bash
+chmod +x scripts/install-to-herm.sh
+./scripts/install-to-herm.sh "$HOME/src"    # or path to your herm/src
+```
+
+**Windows PowerShell:**
+
+```powershell
+.\scripts\install-to-herm.ps1 -HermSrc "$env:USERPROFILE\src"
+```
+
+### 3. Register the plugin (once)
+
+In `src/plugins/internal.ts`:
+
+```ts
+import schrodingerBox from "./bundled/schrodingers-box"
+
+export const INTERNAL: ReadonlyArray<HermPlugin> = [
+  // ...existing plugins,
+  schrodingerBox,
+]
+```
+
+The install script reminds you if this import is missing.
+
+### 4. Build and run herm
+
+```bash
+cd ~/src   # herm root (parent of src/)
+bun run build
+herm       # or your launcher, e.g. ~/bin/herm.ps1
+```
+
+### 5. Optional: message-menu fork (Tier B)
+
+For **right-click → Fork into Schrödinger's Box**, merge the snippets in [`host-integration/`](host-integration/README.md) into your herm fork (`app.tsx`, `dialogs/message.tsx`, `MessageItem.tsx`, `useStream.ts`).
+
+Without Tier B you can still open the tab via **Ctrl+K** → “Schrödinger's Box: open tab” (manual workflow).
+
+## How to use
+
+### Project root
+
+Fork metadata is written under **`.schrodinger/`** in your project (legacy: `.multiverse/`).
+
+Herm walks up from **cwd** to find `.schrodinger/`, or use:
+
+```bash
+export SCHRODINGER_PROJECT_ROOT=/path/to/your/repo
+```
+
+On Windows, set that in your `herm.ps1` or user env.
+
+### Workflow (with Tier B fork menu)
+
+1. In **Chat**, get to the turn you want to branch from (user or assistant message).
+2. **Right-click** the message → **Fork into Schrödinger's Box**.
+3. herm opens the **Schrödinger's Box** tab (configure phase).
+4. Pick **model for PATH A** and **PATH B** (`[change]` links).
+5. Edit per-lane prompts if needed; **Ctrl+R** or **Run both timelines**.
+6. Watch both lanes stream in parallel.
+7. When both finish, **arrow keys** focus a lane, **Enter** to collapse → Chat resumes on that branch.
+
+### Workflow (plugin only, no host fork)
+
+1. Ctrl+K → **Schrödinger's Box: open tab**
+2. You need an existing `active.json` / group from a prior fork, or implement your own fork trigger (Tier B).
+
+### Disable without uninstalling
+
+Edit `~/.hermes/herm/tui.json`:
+
+```json
+{
+  "plugin": {
+    "enabled": {
+      "schrodinger.box": false
+    }
+  }
+}
+```
+
+Rebuild not required; restart herm.
+
+## What gets installed
+
+| This repo | → herm |
+|-----------|--------|
+| `plugin/schrodingers-box.tsx` | `src/plugins/bundled/schrodingers-box.tsx` |
+| `plugin/utils/schrodinger-root.ts` | `src/utils/schrodinger-root.ts` |
+| `plugin/utils/schrodinger-io.ts` | `src/utils/schrodinger-io.ts` |
+
+The plugin includes: tab UI, gateway `session.branch` / `prompt.submit` / `message.delta` streaming, collapse via `session.activate`, and `.schrodinger/` file contract.
+
+## Updating herm upstream
+
+1. `git pull` on liftaris/herm (or rebase your fork).
+2. Re-run `scripts/install-to-herm.*` to refresh plugin files.
+3. Re-apply **Tier B** host patches if you use the message menu.
+4. `bun run build`
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---------|-----|
+| “Could not find .schrodinger/” | `cd` to project root before `herm`, or set `SCHRODINGER_PROJECT_ROOT` |
+| Lanes stuck on “thinking…” | Lane `session_id` must be the **live** id from `session.branch`, not DB key — use current plugin copy |
+| Main chat stops accepting sends after fork | Apply `useStream` guard in `host-integration/` (no `setSid` from DB `session.info`) |
+| Tab empty / wrong fork | Only one herm per `.schrodinger/` tree at a time; check `owner_process_pid` |
+| Plugin missing after build | Confirm `internal.ts` import + `grep schrodinger.box dist/index.js` |
+
+## Repo layout
+
+```
+plugin/              # Tier A — install into herm
+host-integration/    # Tier B — optional host patches + references
+scripts/             # install-to-herm.sh / .ps1
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE)

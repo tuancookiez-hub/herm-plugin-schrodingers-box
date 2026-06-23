@@ -1,0 +1,15 @@
+{
+  "name": "herm-plugin-schrodingers-box",
+  "version": "1.0.0",
+  "description": "Parallel model lanes for liftaris/herm — optional install, isolated from Hermes Python updates",
+  "private": false,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tuancookiez-hub/herm-plugin-schrodingers-box.git"
+  },
+  "scripts": {
+    "install-to-herm": "bash scripts/install-to-herm.sh"
+  },
+  "keywords": ["herm", "opentui", "hermes-agent", "plugin", "schrodingers-box"]
+}
