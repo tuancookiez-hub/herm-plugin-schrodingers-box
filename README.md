@@ -7,7 +7,7 @@ Optional **parallel lane compare** for [herm](https://github.com/liftaris/herm):
 | **What this is** | A **herm** (OpenTUI) plugin — TypeScript compiled into your herm `dist/` |
 | **What this is not** | A Hermes Agent Python plugin — `hermes update` does **not** remove or overwrite this |
 | **Plugin id** | `schrodinger.box` |
-| **Release** | [0.2.0](CHANGELOG.md) (2026-06-24) |
+| **Release** | [0.2.2](CHANGELOG.md) (docs) |
 
 ## Prerequisites
 
@@ -62,13 +62,18 @@ bun run build
 herm       # or your launcher, e.g. ~/bin/herm.ps1
 ```
 
-### 5. Optional: message-menu fork (Tier B)
+### 5. Host integration (Tier B — recommended)
 
-For **right-click → Fork into Schrödinger's Box**, merge the snippets in [`host-integration/`](host-integration/README.md) into your herm fork (`app.tsx`, `dialogs/message.tsx`, `MessageItem.tsx`, `useStream.ts`).
+**Collapse and fork menu need host patches**, not plugin-only install. See [INSTALL.md](INSTALL.md) and [host-integration/](host-integration/README.md).
 
-**Chat composer latency:** Stock [liftaris/herm](https://github.com/liftaris/herm) can show green **Ready** for several seconds after Enter (waits on `prompt.submit` and has no guard against stale `message.complete`). For Ink-style immediate busy state, apply the host notes in [`host-integration/CHAT-SUBMIT-PARITY.md`](host-integration/CHAT-SUBMIT-PARITY.md) or use a herm fork that already includes those `app.tsx` / `turnReducer` changes. **Plugin-only install does not fix Chat footer lag.**
+| Need | Doc |
+|------|-----|
+| Fork menu + `forkSchrodinger` | `host-integration/README.md` |
+| Chat transcript after collapse | [COLLAPSE-ACTIVATE.md](host-integration/COLLAPSE-ACTIVATE.md) — `app.tsx` poll → `activateSession` |
+| `prompt.submit` after fork | `useStream.ts` guard in host-integration |
+| Green ● Ready after Enter | [CHAT-SUBMIT-PARITY.md](host-integration/CHAT-SUBMIT-PARITY.md) |
 
-Without Tier B you can still open the tab via **Ctrl+K** → “Schrödinger's Box: open tab” (manual workflow).
+Without Tier B you can open the tab via **Ctrl+K** only if `active.json` already exists from another session.
 
 ## How to use
 
@@ -89,8 +94,8 @@ On Windows, set that in your `herm.ps1` or user env.
 1. In **Chat**, get to the turn you want to branch from (user or assistant message).
 2. **Right-click** the message → **Fork into Schrödinger's Box**.
 3. herm opens the **Schrödinger's Box** tab (configure phase).
-4. Pick **model for PATH A** and **PATH B** (`[change]` links).
-5. Edit per-lane prompts if needed; **Ctrl+R** or **Run both timelines**.
+4. Pick **model for PATH A** and **PATH B**.
+5. Type the **shared prompt** (multiline); blank uses fork default on Run. **Ctrl+R** or **Run both timelines**.
 6. Watch both lanes stream in parallel.
 7. When both finish, **arrow keys** focus a lane, **Enter** to collapse → Chat resumes on that branch.
 
@@ -123,7 +128,7 @@ Rebuild not required; restart herm.
 | `plugin/utils/schrodinger-root.ts` | `src/utils/schrodinger-root.ts` |
 | `plugin/utils/schrodinger-io.ts` | `src/utils/schrodinger-io.ts` |
 
-The plugin includes: tab UI, gateway `session.branch` / `prompt.submit` / `message.delta` streaming, collapse via `session.activate`, and `.schrodinger/` file contract.
+The plugin includes: tab UI, `session.branch` / `prompt.submit` / streaming, collapse **signal** (`activate_session_id` in `active.json`), and `.schrodinger/` contract. **Chat reload on collapse is implemented in host `app.tsx`** (Tier B).
 
 ## Updating herm upstream
 
@@ -141,15 +146,22 @@ The plugin includes: tab UI, gateway `session.branch` / `prompt.submit` / `messa
 | Lanes stuck on “thinking…” | Lane `session_id` must be the **live** id from `session.branch`, not DB key — use current plugin copy |
 | Main chat stops accepting sends after fork | Apply `useStream` guard in `host-integration/` (no `setSid` from DB `session.info`) |
 | Tab empty / wrong fork | Only one herm per `.schrodinger/` tree at a time; check `owner_process_pid` |
+| Collapse lands in Chat but **missing new assistant message** | Tier B: `app.tsx` must poll `activate_session_id` and call **`activateSession`** — see [COLLAPSE-ACTIVATE.md](host-integration/COLLAPSE-ACTIVATE.md). Plugin-only `session.activate` is not enough. |
+| Green ● Ready seconds after Enter | Tier B chat submit parity — [CHAT-SUBMIT-PARITY.md](host-integration/CHAT-SUBMIT-PARITY.md) |
+
 | Plugin missing after build | Confirm `internal.ts` import + `grep schrodinger.box dist/index.js` |
 
 ## Repo layout
 
 ```
 plugin/              # Tier A — install into herm
-host-integration/    # Tier B — optional host patches + references
+host-integration/    # Tier B — host patches + COLLAPSE-ACTIVATE, CHAT-SUBMIT-PARITY
 scripts/             # install-to-herm.sh / .ps1
+INSTALL.md           # tier table (authoritative)
+handoff.md             # session continuity for agents
 ```
+
+`herm-ui/` is a **legacy local snapshot** — not part of the published package; use `plugin/` + your herm fork instead.
 
 ## License
 

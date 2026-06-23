@@ -25,10 +25,7 @@ Regression tests: `test/turnReducer.test.ts` (“ignores stale message.complete�
 
 ## Plugin-only installs (cloned repo)
 
-Installing **only** `plugin/` on stock **liftaris/herm** gives you:
-
-- Gated `session.history` polls (tab + phase) — reduces background RPC load.
-- **No** fix for the green Ready gap — users still need a herm fork with the host changes above, or wait for upstream to adopt Ink-style submit.
+Installing **only** `plugin/` on stock **liftaris/herm** gives you gated polls and the tab — **not** fork menu, collapse transcript reload, or chat submit UX. See [INSTALL.md](../INSTALL.md) and [COLLAPSE-ACTIVATE.md](COLLAPSE-ACTIVATE.md).
 
 ## Tier B reminder
 

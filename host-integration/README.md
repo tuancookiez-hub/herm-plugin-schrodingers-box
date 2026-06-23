@@ -1,31 +1,39 @@
 # Optional host integration (Tier B)
 
-These files are **not** required for the plugin tab, lane runner, or collapse → `session.activate` (handled inside `schrodingers-box.tsx`).
+Tier A (`plugin/` only) is **not** sufficient for production use. Apply Tier B for fork menu, session-id safety, and **collapse transcript reload**.
 
-Add them only if you want:
+## Required for correct collapse
 
-- Right-click / message menu → **Fork into Schrödinger's Box**
-- Correct live session id after `session.info` (upstream pitfall)
+See **[COLLAPSE-ACTIVATE.md](COLLAPSE-ACTIVATE.md)** — plugin writes `activate_session_id`; **`app.tsx` polls and calls `activateSession`**. Do not let the plugin call `session.activate` alone.
 
 ## 1. `useStream.ts`
 
 After `session.info`, **do not** call `setSid(si.session_id)` — that value is often the DB key, not the live gateway id. Only update `info` state.
 
-Reference: your fork’s `src/app/useStream.ts` (committed fix).
+Reference: tuancookiez-hub/herm `src/app/useStream.ts`.
 
-## 2. `app.tsx` — `forkSchrodinger`
+## 2. `app.tsx` — `forkSchrodinger` + activate poll
 
-Copy the `forkSchrodinger` callback from the reference `host-integration/forkSchrodinger.snippet.ts` (or from a known-good `app.tsx` in this repo’s `herm-ui/src/app.tsx`).
+- **`forkSchrodinger`**: branch twice, write `manifest.json` + `active.json`, set `open_tab: true`.
+- **Activate poll**: `useEffect` on `active.json` → `activate_session_id` → `activateSession` → clear field.
 
-Wire it in `openMessage` / message actions modal.
+Copy from a known-good `app.tsx` on `feat/sidebar-improvements`, not from stale `herm-ui/` in this repo.
+
+Wire fork in `openMessage` / message actions modal.
 
 ## 3. `MessageItem.tsx` + `dialogs/message.tsx`
 
-- Assistant/user messages: context menu on right-click (and optionally left) per `herm-plugins` skill.
-- Menu entry calls `forkSchrodinger(message)`.
+- Right-click context menu on user/assistant messages.
+- **Fork into Schrödinger's Box** on assistant messages → `forkSchrodinger(message)`.
 
-See also [`CHAT-SUBMIT-PARITY.md`](CHAT-SUBMIT-PARITY.md) for composer busy-state / green Ready gap (herm host, not plugin).
+Reference files in this directory are snippets only — diff against your herm fork.
+
+## Chat composer (optional)
+
+[CHAT-SUBMIT-PARITY.md](CHAT-SUBMIT-PARITY.md) — green ● Ready gap; host `app.tsx` + `turnReducer`, not plugin.
 
 ## After `git pull` on liftaris/herm
 
-Re-apply Tier B hunks; Tier A plugin files can be reinstalled with `scripts/install-to-herm.*` without touching host files.
+1. Re-run `scripts/install-to-herm.*` (Tier A files).  
+2. Re-apply Tier B hunks; verify activate poll still present.  
+3. `bun run build`.

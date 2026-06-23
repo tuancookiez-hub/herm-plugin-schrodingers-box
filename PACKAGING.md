@@ -1,16 +1,18 @@
 # Schrödinger's Box — GitHub plugin package
 
-This folder is the **standalone repo** you publish to GitHub. It is **not** wired into herm until someone runs `scripts/install-to-herm.*`.
+Published: **https://github.com/tuancookiez-hub/herm-plugin-schrodingers-box**
 
 | Path | Purpose |
 |------|---------|
-| `plugin/` | Files copied into herm `src/` |
-| `host-integration/` | Optional message-menu + `useStream` references |
-| `scripts/` | Install helpers |
+| `plugin/` | Tier A — copied into herm `src/` via install script |
+| `host-integration/` | Tier B — collapse activate, fork menu, useStream, chat parity docs |
+| `scripts/` | `install-to-herm.sh` / `.ps1` |
+| `INSTALL.md` | Authoritative tier A vs B |
+| `handoff.md` | Agent/session continuity |
 | `README.md` | User-facing install |
 
-**Not included in the git package:** `.schrodinger/` runtime data (gitignored).
+**Not in git:** `.schrodinger/`, `.hermes/` runtime data (gitignored).
 
-Your **live** herm integration remains `C:\Users\tuanc\src\` (fork with Tier B hooks).
+**Not for install:** `herm-ui/` — legacy snapshot; use `plugin/` + [tuancookiez-hub/herm](https://github.com/tuancookiez-hub/herm) `feat/sidebar-improvements` for reference host code.
 
-After `git init` here, push to `herm-plugin-schrodingers-box` (replace `YOUR_USER` in README + package.json).
+Live integration: `C:\Users\tuanc\src\` on the user's machine.

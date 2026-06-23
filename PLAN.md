@@ -1,5 +1,7 @@
 # Multiverse Agamotto — master plan
 
+> **Historical (2026-06-20).** Superseded by [README.md](./README.md), [INSTALL.md](./INSTALL.md), and [handoff.md](./handoff.md). Keep for archaeology only.
+
 **Goal:** Fork a chat turn into **N parallel model paths**, compare **side-by-side in a dedicated Herm tab**, **you** pick (or stitch) — merge **one** answer back into Chat. **Not** MoA auto-judge.
 
 **Repo:** `F:\HermesVision\SchrodingersBox` — all feature code here; survives `hermes update`.
