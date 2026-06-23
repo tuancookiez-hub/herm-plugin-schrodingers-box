@@ -138,6 +138,7 @@ function AgamottoTab(props: { api: HermPluginApi; currentSessionId?: string; liv
   useEffect(() => {
     if (!projectRoot) return
     const tick = async () => {
+      if (api.route.current !== TAB_NAME) return
       const a = loadActive(projectRoot)
       if (a && !ownsGroup(a)) {
         setHiddenActive(a)
@@ -727,37 +728,28 @@ const plugin: HermPlugin = {
       { title: "Schrödinger's Box: open tab", value: "schrodinger.box.open", category: "Schrödinger", onSelect: () => api.route.navigate(TAB_NAME) },
     ])
 
-    // Auto-navigate to the tab ONLY when a new active.json is created
-    // with open_tab=true. We clear the flag after navigating.
+    // Auto-navigate + collapse activate — one timer; only while box dir exists.
     let lastSeenGroup = ""
-    const navTick = setInterval(() => {
-      const r = resolveSchrodingerRoot()
-      if (!r) return
-      const activePath = join(r, schrodingerDirFor(r), "active.json")
-      const a = readJson<any>(activePath, null)
-      if (!a) { lastSeenGroup = ""; return }
-      const gid = a.group_id
-      if (!gid || gid === lastSeenGroup) return
-      lastSeenGroup = gid
-      if (a.open_tab === true && a.owner_process_pid === process.pid) {
-        a.open_tab = false
-        void writeJsonQueued(activePath, { ...a, open_tab: false })
-        api.route.navigate(TAB_NAME)
-      }
-    }, 500)
-    api.lifecycle.onDispose(() => clearInterval(navTick))
-
-    // Collapse: plugin writes activate_session_id; we activate here so
-    // stock herm does not need an app.tsx poll patch.
-    const activateTick = setInterval(() => {
+    const boxTick = setInterval(() => {
       void (async () => {
         const r = resolveSchrodingerRoot()
         if (!r) return
-        const activePath = join(r, schrodingerDirFor(r), "active.json")
-        const aj = readJson<any>(activePath, null)
-        if (!aj || aj.activate_session_id == null) return
-        const target = String(aj.activate_session_id)
-        const cleared = { ...aj }
+        const boxPath = join(r, schrodingerDirFor(r))
+        if (!existsSync(boxPath)) return
+        const activePath = join(boxPath, "active.json")
+        const a = readJson<any>(activePath, null)
+        if (!a) { lastSeenGroup = ""; return }
+        const gid = a.group_id
+        if (gid && gid !== lastSeenGroup) {
+          lastSeenGroup = gid
+          if (a.open_tab === true && a.owner_process_pid === process.pid) {
+            await writeJsonQueued(activePath, { ...a, open_tab: false })
+            api.route.navigate(TAB_NAME)
+          }
+        }
+        if (a.activate_session_id == null) return
+        const target = String(a.activate_session_id)
+        const cleared = { ...a }
         delete cleared.activate_session_id
         await writeJsonQueued(activePath, cleared)
         try {
@@ -769,7 +761,7 @@ const plugin: HermPlugin = {
         }
       })()
     }, 500)
-    api.lifecycle.onDispose(() => clearInterval(activateTick))
+    api.lifecycle.onDispose(() => clearInterval(boxTick))
   },
 }
 

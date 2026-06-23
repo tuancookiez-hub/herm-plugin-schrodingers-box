@@ -24,6 +24,8 @@ Wire it in `openMessage` / message actions modal.
 - Assistant/user messages: context menu on right-click (and optionally left) per `herm-plugins` skill.
 - Menu entry calls `forkSchrodinger(message)`.
 
+See also [`CHAT-SUBMIT-PARITY.md`](CHAT-SUBMIT-PARITY.md) for composer busy-state / green Ready gap (herm host, not plugin).
+
 ## After `git pull` on liftaris/herm
 
 Re-apply Tier B hunks; Tier A plugin files can be reinstalled with `scripts/install-to-herm.*` without touching host files.

@@ -65,6 +65,8 @@ herm       # or your launcher, e.g. ~/bin/herm.ps1
 
 For **right-click → Fork into Schrödinger's Box**, merge the snippets in [`host-integration/`](host-integration/README.md) into your herm fork (`app.tsx`, `dialogs/message.tsx`, `MessageItem.tsx`, `useStream.ts`).
 
+**Chat composer latency:** Stock [liftaris/herm](https://github.com/liftaris/herm) can show green **Ready** for several seconds after Enter (waits on `prompt.submit` and has no guard against stale `message.complete`). For Ink-style immediate busy state, apply the host notes in [`host-integration/CHAT-SUBMIT-PARITY.md`](host-integration/CHAT-SUBMIT-PARITY.md) or use a herm fork that already includes those `app.tsx` / `turnReducer` changes. **Plugin-only install does not fix Chat footer lag.**
+
 Without Tier B you can still open the tab via **Ctrl+K** → “Schrödinger's Box: open tab” (manual workflow).
 
 ## How to use
@@ -127,7 +129,8 @@ The plugin includes: tab UI, gateway `session.branch` / `prompt.submit` / `messa
 1. `git pull` on liftaris/herm (or rebase your fork).
 2. Re-run `scripts/install-to-herm.*` to refresh plugin files.
 3. Re-apply **Tier B** host patches if you use the message menu.
-4. `bun run build`
+4. Re-read [`host-integration/CHAT-SUBMIT-PARITY.md`](host-integration/CHAT-SUBMIT-PARITY.md) if Chat feels sluggish after a herm merge — upstream may overwrite submit/busy fixes.
+5. `bun run build`
 
 ## Troubleshooting
 
