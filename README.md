@@ -1,5 +1,7 @@
 # Schrödinger's Box — Herm TUI plugin
 
+[![License: MIT](https://img.shields.io/github/license/tuancookiez-hub/herm-plugin-schrodingers-box)](LICENSE) [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](plugin/) [![Hermes plugin](https://img.shields.io/badge/Hermes%20plugin-herm%20TUI-5E6AD2)](https://github.com/liftaris/herm) [![Release](https://img.shields.io/github/v/release/tuancookiez-hub/herm-plugin-schrodingers-box)](https://github.com/tuancookiez-hub/herm-plugin-schrodingers-box/releases) [![Last commit](https://img.shields.io/github/last-commit/tuancookiez-hub/herm-plugin-schrodingers-box/main)](https://github.com/tuancookiez-hub/herm-plugin-schrodingers-box/commits/main)
+
 Optional **parallel lane compare** for [herm](https://github.com/liftaris/herm): fork the active chat into two real Hermes gateway sessions, run the same prompt on two models side-by-side, then **collapse** one timeline as the winner.
 
 | | |
